@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/om/v1/:path*",
-      "destination": "https://omseek-backend1.onrender.com"
+      "destination": "https://omseek.onrender.com"
     }
   ]
 }
