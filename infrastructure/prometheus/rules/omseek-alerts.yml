@@ -1,0 +1,66 @@
+groups:
+  - name: omseek-backend
+    interval: 30s
+    rules:
+      - alert: BackendDown
+        expr: up{job="omseek-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "OMSeek backend is down"
+          description: "Backend has been down for more than 1 minute"
+
+      - alert: High5xxRate
+        expr: |
+          sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m])) by (instance)
+          /
+          sum(rate(http_server_requests_seconds_count[5m])) by (instance)
+          > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High 5xx error rate"
+          description: "5xx error rate is above 5% for 5 minutes"
+
+      - alert: DatabasePoolNearlyFull
+        expr: |
+          hikaricp_connections_active / hikaricp_connections_max > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Database connection pool nearly full"
+          description: "HikariCP connection pool usage is above 85%"
+
+      - alert: FailedLoginsSpike
+        expr: |
+          rate(omseek_login_failure_total[5m]) > 10
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Failed login spike detected"
+          description: "More than 10 failed logins per second for 2 minutes"
+
+
+      - alert: LowApplicationRate
+        expr: |
+          rate(omseek_applications_submitted_total[1h]) < 0.1
+        for: 30m
+        labels:
+          severity: info
+        annotations:
+          summary: "Low job application rate"
+          description: "Job application rate dropped below 0.1 per minute for 30 minutes"
+
+      - alert: HighUploadErrors
+        expr: |
+          rate(omseek_upload_errors_total[5m]) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High upload error rate"
+          description: "More than 5 upload errors per minute"

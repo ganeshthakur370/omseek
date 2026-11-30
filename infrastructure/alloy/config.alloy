@@ -1,0 +1,39 @@
+logging {
+  level = "info"
+  format = "json"
+}
+
+prometheus.remote_write "grafana" {
+  endpoint {
+    url = "http://prometheus:9090/api/v1/write"
+  }
+}
+
+loki.write "grafana_loki" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
+
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+prometheus.scrape "containers" {
+  targets = discovery.docker.containers.targets
+  forward_to = [prometheus.remote_write.grafana.receiver]
+}
+
+loki.source.docker "containers" {
+  targets = discovery.docker.containers.targets
+  host = "unix:///var/run/docker.sock"
+  forward_to = [loki.process.docker.receiver]
+}
+
+loki.process "docker" {
+  forward_to = [loki.write.grafana_loki.receiver]
+
+  stage.static_labels {
+    values = { job = "docker" }
+  }
+}

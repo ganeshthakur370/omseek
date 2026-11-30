@@ -1,0 +1,293 @@
+{
+  "title": "OMSeek Business Metrics",
+  "uid": "omseek-business",
+  "tags": [
+    "omseek",
+    "business",
+    "metrics"
+  ],
+  "timezone": "browser",
+  "panels": [
+    {
+      "title": "Total Users",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "omseek_users_total",
+          "legendFormat": "Users"
+        }
+      ]
+    },
+    {
+      "title": "Total Candidates",
+      "type": "stat",
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "omseek_candidates_total",
+          "legendFormat": "Candidates"
+        }
+      ]
+    },
+    {
+      "title": "Total Recruiters",
+      "type": "stat",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "omseek_recruiters_total",
+          "legendFormat": "Recruiters"
+        }
+      ]
+    },
+    {
+      "title": "Total Companies",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "omseek_companies_total",
+          "legendFormat": "Companies"
+        }
+      ]
+    },
+    {
+      "title": "Verified Companies",
+      "type": "stat",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "omseek_companies_verified_total",
+          "legendFormat": "Verified"
+        }
+      ]
+    },
+    {
+      "title": "Pending Verifications",
+      "type": "stat",
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "omseek_companies_pending_total",
+          "legendFormat": "Pending"
+        }
+      ]
+    },
+    {
+      "title": "Active Jobs",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "omseek_jobs_active_total",
+          "legendFormat": "Active Jobs"
+        }
+      ]
+    },
+    {
+      "title": "Total Applications",
+      "type": "stat",
+      "gridPos": {
+        "x": 6,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "omseek_applications_total",
+          "legendFormat": "Applications"
+        }
+      ]
+    },
+    {
+      "title": "Applications Rate (per min)",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(omseek_applications_submitted_total[5m])",
+          "legendFormat": "Applications/min"
+        }
+      ]
+    },
+    {
+      "title": "Uploads by Type",
+      "type": "piechart",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "sum(omseek_uploads_total) by (type)",
+          "legendFormat": "{{type}}"
+        }
+      ]
+    },
+    {
+      "title": "Storage Errors",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(omseek_storage_errors_total[5m])",
+          "legendFormat": "Errors/min"
+        }
+      ]
+    },
+    {
+      "title": "Active WebSocket Sessions",
+      "type": "stat",
+      "gridPos": {
+        "x": 18,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "omseek_websocket_sessions_active",
+          "legendFormat": "WS Sessions"
+        }
+      ]
+    },
+    {
+      "title": "Free Disk Space (GB)",
+      "type": "stat",
+      "gridPos": {
+        "x": 20,
+        "y": 8,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "node_filesystem_avail_bytes{mountpoint=\"/data/uploads\"} / 1024 / 1024 / 1024",
+          "legendFormat": "Free (GB)"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "title": "Upload Storage Free Space",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "targets": [
+        {
+          "expr": "omseek_upload_disk_free_percent",
+          "legendFormat": "Free space %",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Upload Folder Size",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 32
+      },
+      "targets": [
+        {
+          "expr": "omseek_upload_folder_size_bytes",
+          "legendFormat": "Upload folder bytes",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    }
+  ],
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "refresh": "30s"
+}

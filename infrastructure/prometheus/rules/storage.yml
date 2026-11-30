@@ -1,0 +1,11 @@
+groups:
+  - name: omseek-storage
+    rules:
+      - alert: OmseekStorageFreeSpaceLow
+        expr: omseek_upload_disk_free_percent < 15
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: OMSeek upload disk has less than 15 percent free space
+          description: The disk containing the OMSeek upload volume is running low.
