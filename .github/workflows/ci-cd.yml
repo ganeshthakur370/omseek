@@ -166,9 +166,16 @@ jobs:
             cd /opt/omseek
             echo "IMAGE_TAG=${{ github.sha }}" > .env.prod
             cat .env >> .env.prod
-            docker compose -f docker-compose.yml -f docker-compose.prod.yml pull
-            docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --remove-orphans
+            docker compose --env-file .env.prod \
+              -f docker-compose.yml \
+              -f docker-compose.prod.yml pull
+
+            docker compose --env-file .env.prod \
+              -f docker-compose.yml \
+              -f docker-compose.prod.yml up -d --remove-orphans
+
             docker image prune -f
+                        docker image prune -f
 
   notify:
     needs: [deploy]
