@@ -19,7 +19,6 @@ data/
 backend/uploads/
 *.log
 logs/
-*.sql
 *.dump
 *.backup
 *.bak
