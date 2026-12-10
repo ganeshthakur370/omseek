@@ -134,7 +134,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Validate Windows Docker deployment
-        shell: powershell
+        shell: powershell -ExecutionPolicy Bypass -File {0}
         env:
           OMSEEK_ENV_PATH: ${{ vars.OMSEEK_ENV_PATH }}
         run: |
@@ -148,7 +148,7 @@ jobs:
           docker compose version
 
       - name: Deploy OMSeek to Docker Desktop
-        shell: powershell
+        shell: powershell -ExecutionPolicy Bypass -File {0}
         env:
           OMSEEK_ENV_PATH: ${{ vars.OMSEEK_ENV_PATH }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
