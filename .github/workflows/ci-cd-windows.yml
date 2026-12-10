@@ -133,6 +133,52 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Prepare Docker Desktop
+        shell: powershell -ExecutionPolicy Bypass -File {0}
+        run: |
+          $dockerExe = Get-Command docker.exe -ErrorAction SilentlyContinue
+          if ($dockerExe) {
+            $dockerExe = $dockerExe.Source
+          } else {
+            $programFiles = [Environment]::GetFolderPath('ProgramFiles')
+            $dockerExe = @(
+              (Join-Path $programFiles 'Docker\Docker\resources\bin\docker.exe'),
+              "$env:SystemRoot\System32\docker.exe"
+            ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+          }
+
+          if (-not $dockerExe) {
+            throw 'Docker Desktop is not installed or docker.exe is unavailable on this runner.'
+          }
+
+          $dockerDir = Split-Path -Parent $dockerExe
+          $env:Path = "$dockerDir;$env:Path"
+          Add-Content -LiteralPath $env:GITHUB_PATH -Value $dockerDir
+
+          docker info *> $null
+          if ($LASTEXITCODE -ne 0) {
+            $programFiles = [Environment]::GetFolderPath('ProgramFiles')
+            $dockerDesktopExe = Join-Path $programFiles 'Docker\Docker\Docker Desktop.exe'
+            if (Test-Path -LiteralPath $dockerDesktopExe -PathType Leaf) {
+              Start-Process -FilePath $dockerDesktopExe -WindowStyle Hidden
+            }
+
+            $deadline = (Get-Date).AddSeconds(120)
+            do {
+              Start-Sleep -Seconds 3
+              docker info *> $null
+            } while ($LASTEXITCODE -ne 0 -and (Get-Date) -lt $deadline)
+          }
+
+          if ($LASTEXITCODE -ne 0) {
+            throw 'Docker Desktop is installed, but the Docker daemon did not become ready within 120 seconds.'
+          }
+
+          docker compose version
+          if ($LASTEXITCODE -ne 0) {
+            throw 'Docker Compose is unavailable on this runner.'
+          }
+
       - name: Validate Windows Docker deployment
         shell: powershell -ExecutionPolicy Bypass -File {0}
         env:
