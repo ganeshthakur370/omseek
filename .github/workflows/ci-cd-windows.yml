@@ -129,6 +129,7 @@ jobs:
     permissions:
       contents: read
       packages: read
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -197,13 +198,11 @@ jobs:
         shell: powershell -ExecutionPolicy Bypass -File {0}
         env:
           OMSEEK_ENV_PATH: ${{ vars.OMSEEK_ENV_PATH }}
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMAGE_OWNER: ${{ github.repository_owner }}
           IMAGE_TAG: ${{ github.sha }}
         run: |
           $ErrorActionPreference = 'Stop'
           $env:IMAGE_OWNER = $env:IMAGE_OWNER.ToLowerInvariant()
-          $env:IMAGE_TAG = $env:IMAGE_TAG
           $workspace = $env:GITHUB_WORKSPACE
           $envFile = Join-Path $workspace '.env'
           $deployEnvFile = Join-Path $workspace '.env.deploy'
@@ -213,11 +212,6 @@ jobs:
             Copy-Item -LiteralPath $envFile -Destination $deployEnvFile -Force
             Add-Content -LiteralPath $deployEnvFile -Value "GITHUB_REPOSITORY_OWNER=$env:IMAGE_OWNER"
             Add-Content -LiteralPath $deployEnvFile -Value "IMAGE_TAG=$env:IMAGE_TAG"
-
-            $env:GHCR_TOKEN | docker login ghcr.io --username $env:GITHUB_ACTOR --password-stdin
-            if ($LASTEXITCODE -ne 0) {
-              throw 'Docker login to GHCR failed.'
-            }
 
             docker compose --env-file .env.deploy -f docker-compose.yml -f docker-compose.prod.yml config --quiet
             if ($LASTEXITCODE -ne 0) {
@@ -240,11 +234,13 @@ jobs:
             }
 
             docker image prune -f
+            if ($LASTEXITCODE -ne 0) {
+              throw 'Docker image cleanup failed.'
+            }
           }
           finally {
             Remove-Item -LiteralPath $envFile -Force -ErrorAction SilentlyContinue
             Remove-Item -LiteralPath $deployEnvFile -Force -ErrorAction SilentlyContinue
-            docker logout ghcr.io | Out-Null
           }
 
   notify:
